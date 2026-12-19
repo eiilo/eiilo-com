@@ -77,7 +77,7 @@ The text, in Markdown.
 | The home page | `src/pages/index.astro` |
 | Colours, fonts, spacing, cards, buttons | the tokens and rules in `src/styles/global.css` |
 | The 3D logo (depth, how far it turns) | `src/components/Logo3D.astro`, and `.logo3d` in the stylesheet |
-| Which products drift behind the logo, which of them are main, and their shape | `src/data/products.ts` (icons in `src/assets/products/`) |
+| Which products drift behind the logo, which of them are main, their shape, and which are links to their own website | `src/data/products.ts` (icons in `src/assets/products/`) |
 | Where they are, their size and speed; the shapes themselves | `src/components/Cubes.astro`, and its rules in the stylesheet |
 | The phone layout (everything blurred, gathered around the logo) | `clusterMain` and `clusterBack` in `src/components/Cubes.astro` |
 | The Mood Dude's frames | `src/assets/floaters/mood-dude.webp`, built by `scripts/dude-sheet.mjs` from the games' sprites |
