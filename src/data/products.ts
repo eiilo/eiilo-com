@@ -2,6 +2,7 @@ import type { ImageMetadata } from "astro";
 import yabber from "../assets/products/yabber.png";
 import mvpplease from "../assets/products/mvpplease.png";
 import moodDude from "../assets/products/mood-dude.png";
+import emptyTortilla from "../assets/products/empty-tortilla.png";
 import tinyLandlord from "../assets/products/tiny-landlord.png";
 import bounceCourt from "../assets/products/bounce-court.png";
 import cuteShooter from "../assets/products/cute-shooter.png";
@@ -19,7 +20,7 @@ type Product = {
    */
   main?: boolean;
   /** The shape it drifts as; see src/components/Cubes.astro. A cube if left out. */
-  kind?: "cube" | "slab" | "chat" | "devices" | "dude";
+  kind?: "cube" | "slab" | "logo" | "chat" | "devices" | "dude";
   /** The colour behind an icon that has transparent parts (cubes only). */
   bg?: string;
 };
@@ -30,6 +31,9 @@ export const products: Product[] = [
   { name: "Yabber", icon: yabber, main: true, kind: "chat" },
   { name: "mvpplease", icon: mvpplease, main: true, kind: "devices" },
   { name: "Mood Dude", icon: moodDude, main: true, kind: "dude" },
+  // Its icon is the square logo for a dark page from the empty-tortilla
+  // repository (logos/png/logo-square-on-dark-1024.png), margins trimmed.
+  { name: "empty-tortilla", icon: emptyTortilla, main: true, kind: "logo" },
   { name: "Tiny Landlord", icon: tinyLandlord },
   { name: "Bounce Court", icon: bounceCourt },
   { name: "Cute Shooter", icon: cuteShooter, bg: "#74b9f5" },

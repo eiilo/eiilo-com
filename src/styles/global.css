@@ -626,6 +626,17 @@ main:focus {
   .cubes .device {
     display: none;
   }
+
+  /* Nor is a logo's name any use here, where everything is blurred: the
+     picture alone, filling the place. */
+  .cubes .slab.has-name i {
+    background-size: auto calc(100% / (1 - var(--name)));
+    background-position: 50% 0;
+  }
+
+  .cubes .slab.has-name i:not(:last-child) {
+    clip-path: none;
+  }
 }
 
 .cube-place {
@@ -750,6 +761,18 @@ main:focus {
 
 .slab i:last-child {
   filter: none;
+}
+
+/* A logo with its name written under the picture: the copies that make the
+   edge stop above the name, so the picture is thick and the name is flat,
+   and stays readable as the slab turns. --name is the part of the height
+   that the name takes, with the gap above it. */
+.slab.has-name {
+  --name: 0.22;
+}
+
+.slab.has-name i:not(:last-child) {
+  clip-path: inset(0 0 calc(var(--name) * 100%) 0);
 }
 
 @keyframes turn {

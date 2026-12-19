@@ -9,6 +9,9 @@
 //   "cube"   a spinning block with the icon on every face (the default)
 //   "slab"   the icon itself as a thick cut-out that turns from side to
 //            side; for an icon with a shape of its own
+//   "logo"   a slab for a logo that has its name written under the
+//            picture. Only the picture is thick: the name is flat, so it
+//            stays readable as the slab turns
 //   "chat"   a slab with a short made-up conversation next to it: a
 //            message arrives, someone types, a reply, another message
 //   "devices" the icon as a slab with three small 3D devices circling it
@@ -34,8 +37,18 @@ import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import dudeSheet from "../assets/floaters/mood-dude.webp";
 
-type Kind = "cube" | "slab" | "chat" | "devices" | "dude";
-type Place = { x: number; y: number; s: number; d: number; t: number; o?: number; blur?: number };
+type Kind = "cube" | "slab" | "logo" | "chat" | "devices" | "dude";
+type Place = {
+  x: number;
+  y: number;
+  s: number;
+  d: number;
+  t: number;
+  o?: number;
+  blur?: number;
+  /** A back place that sits where this main place is (counted from 0): left out when that one is taken. */
+  under?: number;
+};
 
 interface Props {
   /** "few" for the short heroes of inner pages. */
@@ -53,10 +66,10 @@ const spreadMain: Place[] = [
   { x: 4, y: 12, s: 6.2, d: 34, t: 7 },
   { x: 81, y: 8, s: 7.6, d: 30, t: 9 },
   { x: 9, y: 58, s: 6.6, d: 40, t: 10 },
-  { x: 86, y: 56, s: 6.2, d: 44, t: 8 },
+  { x: 85, y: 54, s: 8, d: 44, t: 8 },
 ];
 const spreadBack: Place[] = [
-  { x: 90, y: 62, s: 3.6, d: 14, t: 8, o: 0.7, blur: 2 },
+  { x: 90, y: 62, s: 3.6, d: 14, t: 8, o: 0.7, blur: 2, under: 3 },
   { x: 27, y: 5, s: 2.6, d: 9, t: 12, o: 0.6, blur: 2.5 },
   { x: 60, y: 3, s: 2.8, d: 11, t: 9.5, o: 0.65, blur: 2.2 },
   { x: 71, y: 80, s: 2.8, d: 10, t: 11, o: 0.6, blur: 2.5 },
@@ -83,9 +96,11 @@ const clusterBack: Place[] = [
   { x: 48, y: 80, s: 2.6, d: 0, t: 14, o: 0.5, blur: 3.2 },
 ];
 const mainPlaces = cluster ? clusterMain : spreadMain;
-const backPlaces = cluster ? clusterBack : spreadBack;
 
 const mains = icons.filter((product) => product.main).slice(0, mainPlaces.length);
+const backPlaces = (cluster ? clusterBack : spreadBack).filter(
+  (place) => place.under === undefined || place.under >= mains.length,
+);
 const others = icons.filter((product) => !mains.includes(product));
 const few = amount === "few";
 const scale = few ? 0.62 : 1;
@@ -132,8 +147,8 @@ const slabLayers = Array.from({ length: 9 }, (_, i) => i);
                 <i /><i /><i /><i /><i /><i />
               </div>
             )}
-            {kind === "slab" && (
-              <div class="slab" style={skin}>
+            {(kind === "slab" || kind === "logo") && (
+              <div class:list={["slab", { "has-name": kind === "logo" }]} style={skin}>
                 {slabLayers.map((n) => <i style={`--i:${n}`} />)}
               </div>
             )}
