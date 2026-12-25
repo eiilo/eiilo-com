@@ -1,10 +1,12 @@
 ---
 import Page from "../layouts/Page.astro";
+import Link from "../components/ui/Link.astro";
+import Text from "../components/ui/Text.astro";
 ---
 
 <Page title="Page not found" noindex>
-  <p>
-    There is nothing at this address. Go to the <a href="/">home page</a>, or look through the
-    <a href="/sitemap/">sitemap</a>.
-  </p>
+  <Text>
+    There is nothing at this address. Go to the <Link href="/">home page</Link>, or look through the
+    <Link href="/sitemap/">sitemap</Link>.
+  </Text>
 </Page>

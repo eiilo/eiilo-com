@@ -1,0 +1,11 @@
+---
+// What a list says when there is nothing in it, drawn by
+// <empty-tortilla-empty-state>. (See Link.astro for `data-raw`.)
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<empty-tortilla-empty-state heading={text} title-class="empty"><p data-raw="drop" class="empty">{text}</p></empty-tortilla-empty-state>

@@ -1,7 +1,10 @@
 ---
 import { render } from "astro:content";
 import Page from "../../layouts/Page.astro";
-import { getUpdates, formatDate } from "../../data/content";
+import JsonLd from "../../components/JsonLd.astro";
+import Link from "../../components/ui/Link.astro";
+import { getUpdates, formatDate, summary } from "../../data/content";
+import { article } from "../../data/schema";
 
 export async function getStaticPaths() {
   return (await getUpdates()).map((update) => ({ params: { id: update.id }, props: { update } }));
@@ -10,10 +13,13 @@ export async function getStaticPaths() {
 const { update } = Astro.props;
 const { Content } = await render(update);
 const date = formatDate(update.data.date);
+const description = summary(update.body);
+const url = new URL(Astro.url.pathname, Astro.site);
 ---
 
-<Page title={update.data.title} description={`An update from eiilo, ${date}.`} meta={date} type="article">
+<Page title={update.data.title} description={description} meta={date} type="article">
   <meta slot="head" property="article:published_time" content={update.data.date.toISOString()} />
+  <JsonLd slot="head" items={[article("Article", url, update.data.title, description, update.data.date)]} />
   <Content />
-  <p class="back"><a class="btn is-quiet is-small" href="/updates/">All updates</a></p>
+  <p class="back"><Link class="btn is-quiet is-small" href="/updates/">All updates</Link></p>
 </Page>

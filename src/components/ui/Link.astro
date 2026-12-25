@@ -1,0 +1,25 @@
+---
+// A link, drawn by <empty-tortilla-link>.
+//
+// Like everything in this folder, it writes the plain HTML inside the
+// component's tag, marked `data-raw`. The page looks and works the same with
+// that HTML alone: before the script has run, without scripts, and for a
+// search engine. src/scripts/before-components.js takes it out just before
+// the component draws its own. So both must look alike: a `class` goes on the
+// <a> in both, and what is not listed here goes on the tag around it.
+interface Props {
+  href: string;
+  class?: string;
+  /** aria-current: "page" on the page itself, "true" on its section. */
+  current?: "page" | "true";
+  target?: "_blank";
+  rel?: string;
+  "aria-label"?: string;
+  /** Attributes of the tag around the <a>. */
+  [host: string]: unknown;
+}
+
+const { href, class: classes, current, target, rel, "aria-label": label, ...host } = Astro.props;
+---
+
+<empty-tortilla-link {...host} href={href} outer-class={classes} current={current} target={target} rel={rel} aria-label={label}><a data-raw href={href} class={classes} aria-current={current} target={target} rel={rel} aria-label={label}><slot /></a></empty-tortilla-link>

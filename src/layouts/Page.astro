@@ -4,6 +4,7 @@
 // are only on the home page.
 // A Markdown file in src/pages picks it with `layout:` in its front matter.
 import Base from "./Base.astro";
+import Text from "../components/ui/Text.astro";
 
 interface Props {
   frontmatter?: { title: string; description?: string };
@@ -26,8 +27,8 @@ const { meta, type, noindex, prose = true } = Astro.props;
   <slot name="head" slot="head" />
   <header class="page-head">
     <div class="wrap">
-      <h1>{title}</h1>
-      {meta && <p class="meta">{meta}</p>}
+      <Text variant="h1">{title}</Text>
+      {meta && <Text class="meta">{meta}</Text>}
     </div>
   </header>
   <div class:list={["wrap", "column", { prose }]}>

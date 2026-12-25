@@ -5,13 +5,16 @@
 // Nothing here is needed to read the site: without it the page is static.
 //
 // "Still" is the state with no motion: the page is in it when the visitor's
-// system asks for reduced motion (the small script in the <head> of
-// Base.astro sets the `still` class before anything is drawn). The CSS for
-// that state is at the end of global.css.
+// system asks for reduced motion, or when it opens after the visitor paused
+// the animations (the small script in the <head> of Base.astro sets the
+// `still` class before anything is drawn). "Paused" is everything stopped
+// where it was, when the button in the hero is pressed. The CSS for both is
+// at the end of global.css.
 
 const root = document.documentElement;
 const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const isStill = () => root.classList.contains("still");
+const isPaused = () => root.classList.contains("paused");
 
 // Cards rise into place. Only set up when the page starts in motion.
 const reveals = document.querySelectorAll("[data-reveal]");
@@ -62,7 +65,7 @@ if (mouse) {
   addEventListener(
     "pointermove",
     (event) => {
-      if (isStill()) return;
+      if (isStill() || isPaused()) return;
       targetX = (event.clientX / innerWidth) * 2 - 1;
       targetY = (event.clientY / innerHeight) * 2 - 1;
       root.classList.add("tracking");
@@ -76,7 +79,8 @@ if (mouse) {
   for (const card of document.querySelectorAll("[data-tilt]")) {
     card.addEventListener("pointermove", (event) => {
       if (isStill()) return;
-      const box = card.getBoundingClientRect();
+      // The card itself: `card` is the component's tag around it.
+      const box = card.firstElementChild.getBoundingClientRect();
       const across = (event.clientX - box.left) / box.width;
       const down = (event.clientY - box.top) / box.height;
       card.classList.add("is-tilting");
@@ -93,10 +97,34 @@ if (mouse) {
   }
 }
 
+// The pause button in the hero. The choice is kept for the other pages of the
+// visit, until the tab is closed; a browser that keeps nothing forgets it.
+const pause = document.querySelector(".hero-pause");
+const remember = (paused) => {
+  try {
+    if (paused) sessionStorage.setItem("paused", "yes");
+    else sessionStorage.removeItem("paused");
+  } catch {}
+};
+pause?.toggleAttribute("pressed", isStill());
+pause?.addEventListener("emptyTortillaToggleChange", ({ detail: paused }) => {
+  remember(paused);
+  root.classList.toggle("paused", paused);
+  if (paused) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  } else {
+    root.classList.remove("still");
+  }
+});
+
 // Follow the system's reduced-motion setting when it changes while the
 // page is open.
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (event) => {
   root.classList.toggle("still", event.matches);
+  root.classList.remove("paused");
+  pause?.toggleAttribute("pressed", false);
+  remember(false);
   if (event.matches) {
     showAll();
     resetPointer();

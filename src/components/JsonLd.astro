@@ -1,0 +1,11 @@
+---
+// Facts about the page for search engines: see src/data/schema.ts.
+// Goes in the head: `<JsonLd slot="head" items={[…]} />`.
+interface Props {
+  items: object[];
+}
+
+const json = JSON.stringify({ "@context": "https://schema.org", "@graph": Astro.props.items });
+---
+
+<script is:inline type="application/ld+json" set:html={json.replace(/</g, "\\u003c")} />

@@ -1,5 +1,7 @@
 ---
 import Page from "../layouts/Page.astro";
+import Link from "../components/ui/Link.astro";
+import Text from "../components/ui/Text.astro";
 import { site, nav, footer } from "../data/site";
 import { getUpdates } from "../data/content";
 
@@ -19,20 +21,20 @@ const sites = [
     {
       pages.map((page) => (
         <li>
-          <a href={page.path}>{page.name}</a>
+          <Link href={page.path}>{page.name}</Link>
           {page.path === site.games && (
             <ul>
-              <li><a href={`${site.games}sitemap/`}>Sitemap of games.eiilo.com</a></li>
+              <li><Link href={`${site.games}sitemap/`}>Sitemap of games.eiilo.com</Link></li>
             </ul>
           )}
           {page.path === site.blog && (
             <ul>
-              <li><a href={`${site.blog}sitemap/`}>Sitemap of blog.eiilo.com</a></li>
+              <li><Link href={`${site.blog}sitemap/`}>Sitemap of blog.eiilo.com</Link></li>
             </ul>
           )}
           {page.path === "/updates/" && updates.length > 0 && (
             <ul>
-              {updates.map((update) => <li><a href={`/updates/${update.id}/`}>{update.data.title}</a></li>)}
+              {updates.map((update) => <li><Link href={`/updates/${update.id}/`}>{update.data.title}</Link></li>)}
             </ul>
           )}
         </li>
@@ -40,13 +42,13 @@ const sites = [
     }
   </ul>
 
-  <h2>RSS feeds</h2>
+  <Text variant="h2">RSS feeds</Text>
   <ul>
-    {sites.map((s) => <li><a href={`${s.url}rss.xml`}>{s.name}</a>: {s.feed}</li>)}
+    {sites.map((s) => <li><Link href={`${s.url}rss.xml`}>{s.name}</Link>: {s.feed}</li>)}
   </ul>
 
-  <h2>Sitemaps for search engines</h2>
+  <Text variant="h2">Sitemaps for search engines</Text>
   <ul>
-    {sites.map((s) => <li><a href={`${s.url}sitemap-index.xml`}>{s.name}</a> (XML)</li>)}
+    {sites.map((s) => <li><Link href={`${s.url}sitemap-index.xml`}>{s.name}</Link> (XML)</li>)}
   </ul>
 </Page>

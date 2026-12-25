@@ -40,6 +40,8 @@
 // px), how long one float takes (t), and how faint (o) and blurred it is.
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
+import Icon from "./ui/Icon.astro";
+import Link from "./ui/Link.astro";
 import dudeSheet from "../assets/floaters/mood-dude.webp";
 
 type Kind = "cube" | "slab" | "logo" | "chat" | "devices" | "dude";
@@ -158,9 +160,10 @@ const slabLayers = Array.from({ length: 9 }, (_, i) => i);
       const place = `--x:${c.x}%;--y:${c.y}%;--s:${size}em;--d:${c.d};--t:${c.t}s;--o:${c.o ?? 1};--blur:${c.blur ?? 0}px;--delay:${-i * 1.7}s`;
       const skin = thing ? `--img:url('${thing.img}');--face:${thing.bg ?? "#d9eef2"}` : undefined;
       // A link when the product has a website; decoration otherwise.
-      const Place = thing?.url ? "a" : "div";
+      // (`any`: a <div> takes no `href`, and a Link must have one.)
+      const Place: any = thing?.url ? Link : "div";
       const role = thing?.url
-        ? { href: thing.url, target: "_blank", rel: "noopener" }
+        ? { href: thing.url, target: "_blank" as const, rel: "noopener" }
         : { "aria-hidden": "true" as const };
       return (
         <Place class="cube-place" style={place} {...role}>
@@ -232,9 +235,7 @@ const slabLayers = Array.from({ length: 9 }, (_, i) => i);
             <span class="cube-label">
               {thing.hasName && <span class="visually-hidden">{`${thing.name}: `}</span>}
               {thing.hasName ? "Visit website" : thing.name}
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7.5 16.5l9-9M9 7.5h7.5V15" />
-              </svg>
+              <Icon name="visit" />
               <span class="visually-hidden">{" (opens in a new tab)"}</span>
             </span>
           )}

@@ -1,6 +1,10 @@
 ---
 import { render } from "astro:content";
 import Page from "../../layouts/Page.astro";
+import Card from "../../components/ui/Card.astro";
+import Empty from "../../components/ui/Empty.astro";
+import Link from "../../components/ui/Link.astro";
+import Text from "../../components/ui/Text.astro";
 import { getUpdates, formatDate, isoDate } from "../../data/content";
 
 const updates = await Promise.all(
@@ -11,20 +15,20 @@ const updates = await Promise.all(
 <Page title="Updates" description="Short news from eiilo: releases, new versions and changes." prose={false}>
   {
     updates.length === 0 ? (
-      <p class="empty">No updates yet.</p>
+      <Empty text="No updates yet." />
     ) : (
       <ol class="timeline" reversed>
         {updates.map(({ update, Content }) => (
           <li id={update.id} data-reveal>
-            <article class="card">
+            <Card>
               <time datetime={isoDate(update.data.date)}>{formatDate(update.data.date)}</time>
-              <h2>
-                <a href={`/updates/${update.id}/`}>{update.data.title}</a>
-              </h2>
+              <Text variant="h2">
+                <Link href={`/updates/${update.id}/`}>{update.data.title}</Link>
+              </Text>
               <div class="prose">
                 <Content />
               </div>
-            </article>
+            </Card>
           </li>
         ))}
       </ol>

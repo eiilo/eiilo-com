@@ -1,4 +1,8 @@
 ---
+import Card from "./ui/Card.astro";
+import Empty from "./ui/Empty.astro";
+import Link from "./ui/Link.astro";
+import Text from "./ui/Text.astro";
 import { formatDate, isoDate } from "../data/content";
 
 interface Props {
@@ -13,18 +17,18 @@ const { entries, base, empty } = Astro.props;
 
 {
   entries.length === 0 ? (
-    <p class="empty">{empty}</p>
+    <Empty text={empty} />
   ) : (
     <ul class="cards">
       {entries.map((entry, i) => (
         <li data-reveal style={`--order:${i % 3}`}>
-          <article class="card" data-tilt>
+          <Card tilt>
             <time datetime={isoDate(entry.data.date)}>{formatDate(entry.data.date)}</time>
-            <h3>
-              <a href={`${base}${entry.id}/`}>{entry.data.title}</a>
-            </h3>
-            {entry.data.description && <p>{entry.data.description}</p>}
-          </article>
+            <Text variant="h3">
+              <Link href={`${base}${entry.id}/`}>{entry.data.title}</Link>
+            </Text>
+            {entry.data.description && <Text>{entry.data.description}</Text>}
+          </Card>
         </li>
       ))}
     </ul>

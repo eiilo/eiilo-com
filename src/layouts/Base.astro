@@ -1,7 +1,13 @@
 ---
 import "@fontsource-variable/baloo-2/wght.css";
+import font from "@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2?url";
 import "../styles/global.css";
-import Logo from "../components/Logo.astro";
+import Icon from "../components/ui/Icon.astro";
+import Link from "../components/ui/Link.astro";
+import Menu from "../components/ui/Menu.astro";
+import Separator from "../components/ui/Separator.astro";
+import SkipLink from "../components/ui/SkipLink.astro";
+import Text from "../components/ui/Text.astro";
 import { site, nav, footer } from "../data/site";
 
 interface Props {
@@ -13,7 +19,7 @@ interface Props {
 }
 
 const { title, description = site.description, type = "website", noindex = false } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : site.name;
+const fullTitle = title ? `${title} | ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 // "page" on the page itself, "true" on its section (Updates, on an update).
@@ -29,37 +35,47 @@ const current = (href: string) =>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {/* Asked for at once, not when the stylesheet has arrived: the first text is drawn in it. */}
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="eiilo updates" href="/rss.xml" />
     <link rel="alternate" type="application/rss+xml" title="eiilo games" href={`${site.games}rss.xml`} />
     <link rel="alternate" type="application/rss+xml" title="eiilo blog" href={`${site.blog}rss.xml`} />
     <meta name="theme-color" content="#171b2a" />
     <script is:inline>
-      // No motion when the system asks for reduced motion. Runs before
+      // No motion when the system asks for reduced motion, or after the pause
+      // button was pressed on another page of this visit. Runs before
       // anything is drawn; motion.js follows the setting if it changes.
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("still");
+      let still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try {
+        still ||= sessionStorage.getItem("paused") === "yes";
+      } catch {}
+      if (still) document.documentElement.classList.add("still");
     </script>
     <meta property="og:site_name" content={site.name} />
     <meta property="og:type" content={type} />
-    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:title" content={title ?? site.title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The eiilo logo with eiilo’s products around it, and the words: We make fun games and great software" />
+    <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <SkipLink />
     <div class="glow" aria-hidden="true"></div>
     <header class="nav">
       <div class="wrap">
-        <a class="nav-logo" href="/" aria-label="eiilo, home" aria-current={path === "/" ? "page" : undefined}>
-          <Logo />
-        </a>
-        <nav aria-label="Main">
-          <ul>
-            {nav.map((item) => <li><a href={item.path} aria-current={current(item.path)}>{item.name}</a></li>)}
-          </ul>
-        </nav>
+        <Link class="nav-logo" href="/" aria-label="eiilo, home" current={path === "/" ? "page" : undefined}>
+          <Icon name="logo" label="eiilo" />
+        </Link>
+        <Menu label="Main" items={nav.map((item) => ({ ...item, current: current(item.path) }))} />
       </div>
+      <Separator />
     </header>
     <script is:inline>
       // The first screen is exactly the bar plus the hero: tell the CSS how
@@ -75,17 +91,21 @@ const current = (href: string) =>
       <slot />
     </main>
     <footer class="footer">
+      <Separator />
       <div class="wrap">
-        <p>
-          &copy; Copyright {new Date().getFullYear()} <a class="brand" href="https://eiilo.com">eiilo</a>
-        </p>
+        <Text>
+          &copy; Copyright {new Date().getFullYear()}{" "}<Link class="brand" href="https://eiilo.com">eiilo</Link>
+        </Text>
         <ul>
-          {footer.map((item) => <li><a href={item.path}>{item.name}</a></li>)}
+          {footer.map((item) => <li><Link href={item.path}>{item.name}</Link></li>)}
         </ul>
       </div>
     </footer>
     <script>
       import "../scripts/motion.js";
+    </script>
+    <script>
+      import "../scripts/components.js";
     </script>
   </body>
 </html>

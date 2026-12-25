@@ -1,0 +1,19 @@
+---
+// A picture, drawn by <empty-tortilla-image>. (See Link.astro for
+// `data-raw`.) The component takes one address and no `srcset`: with one
+// here, before-components.js hands it the file that suits the screen.
+// `class` goes on the tag around the picture.
+interface Props {
+  src: string;
+  srcset?: string;
+  alt: string;
+  width: number;
+  height: number;
+  loading?: "lazy";
+  class?: string;
+}
+
+const { src, srcset, alt, width, height, loading, class: classes } = Astro.props;
+---
+
+<empty-tortilla-image class={classes} src={src} alt={alt} loading={loading}><div data-raw><img data-raw="drop" src={src} srcset={srcset} alt={alt} width={width} height={height} loading={loading} /></div></empty-tortilla-image>

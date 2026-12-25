@@ -21,4 +21,18 @@ export const formatDate = (date: Date) =>
     timeZone: "UTC",
   });
 
+// The first sentences of an update without the Markdown, for the line that a
+// search result or a shared link shows under the title.
+export function summary(markdown = "", max = 160) {
+  const text = markdown
+    .trim()
+    .split(/\n\s*\n/)[0]
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*`]/g, "")
+    .replace(/\s+/g, " ");
+  if (text.length <= max) return text;
+  const start = text.slice(0, max);
+  return start.match(/^.*[.!?](?=\s)/)?.[0] ?? `${start.replace(/\s+\S*$/, "")}…`;
+}
+
 export const isoDate = (date: Date) => date.toISOString().slice(0, 10);

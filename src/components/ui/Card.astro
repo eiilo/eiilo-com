@@ -1,0 +1,20 @@
+---
+// A card, drawn by <empty-tortilla-card>. (See Link.astro for `data-raw`.)
+// `class` goes on the card's surface, `body` on what lays out its content.
+interface Props {
+  class?: string;
+  body?: string;
+  /** Lean towards the pointer (motion.js). */
+  tilt?: boolean;
+}
+
+const { class: classes, body, tilt = false } = Astro.props;
+const outer = ["card", classes].filter(Boolean).join(" ");
+const inner = ["card-body", body].filter(Boolean).join(" ");
+---
+
+<article class="card-frame">
+  <empty-tortilla-card outer-class={outer} body-class={inner} data-tilt={tilt ? "" : undefined}>
+    <div data-raw class={outer}><div data-raw class={inner}><slot /></div></div>
+  </empty-tortilla-card>
+</article>

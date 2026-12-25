@@ -61,6 +61,8 @@ body {
   font-size: 1.125rem;
   line-height: 1.6;
   overflow-x: clip;
+  /* A word wider than the screen, when the text is very large. */
+  overflow-wrap: break-word;
 }
 
 main {
@@ -173,6 +175,40 @@ main:focus {
   outline: none;
 }
 
+/* The empty-tortilla components (src/components/ui/). A component is a tag
+   with the element it draws inside. Until its script has run, the page's own
+   plain element is there instead, and both are styled by the same classes:
+   nothing here may tell them apart, or the page would change as it loads.
+   The tags themselves take no part in the layout, except these. */
+
+empty-tortilla-link,
+empty-tortilla-text,
+empty-tortilla-icon,
+empty-tortilla-separator,
+empty-tortilla-empty-state,
+empty-tortilla-navigation-menu,
+empty-tortilla-navigation-menu-item {
+  display: contents;
+}
+
+/* A heading that is linked to needs a box to scroll to, and an icon with a
+   name needs one to be read out as an image. */
+empty-tortilla-text[id],
+empty-tortilla-icon[aria-label],
+empty-tortilla-image {
+  display: block;
+}
+
+/* Places for icons that nothing here uses: they would count as items in a
+   link that is laid out as a grid or a row. */
+[data-empty-tortilla-component-name="link"] > [data-part="start-icon"],
+[data-empty-tortilla-component-name="link"] > [data-part="end-icon"] {
+  display: none;
+}
+
+.line {
+  border-top: 1px solid var(--line);
+}
 
 /* A soft mint light that follows the pointer. */
 
@@ -197,7 +233,6 @@ main:focus {
   background: rgb(23 27 42 / 0.72);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
-  border-bottom: 1px solid var(--line);
 }
 
 .nav .wrap {
@@ -223,16 +258,13 @@ main:focus {
   width: auto;
 }
 
-.nav ul {
+.menu {
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 0.3rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
-.nav li a {
+.menu a {
   display: block;
   padding: 0.5rem 0.85rem;
   border-radius: 999px;
@@ -243,12 +275,12 @@ main:focus {
     color 0.2s;
 }
 
-.nav li a:hover {
+.menu a:hover {
   background: var(--surface-2);
   color: var(--text);
 }
 
-.nav li a[aria-current] {
+.menu a[aria-current] {
   background: rgb(122 224 180 / 0.16);
   color: var(--eiilo-primary);
 }
@@ -258,35 +290,93 @@ main:focus {
     justify-content: center;
   }
 
-  .nav ul {
+  .menu {
     justify-content: center;
   }
 
   .nav .wrap {
-    padding-block: 0.5rem 0.3rem;
+    padding-block: 0.5rem 0.1rem;
     row-gap: 0;
   }
 
   /* Six links: two tidy rows of three rather than five and a stray one. */
-  .nav ul {
+  .menu {
     display: grid;
     grid-template-columns: repeat(3, auto);
     gap: 0 0.2rem;
     text-align: center;
   }
 
-  .nav li a {
-    padding: 0.45rem 0.5rem;
+  .menu a {
+    padding: 0.62rem 0.5rem;
     font-size: 0.95rem;
   }
+}
+
+/* Very large text on a phone (a rem follows the visitor's text size). */
+@media (max-width: 17rem) {
+  .menu {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
+/* Where the bar takes two or three lines and the screen is short (a phone on
+   its side, or a page zoomed in a lot), it would cover up to half of the
+   screen: it scrolls away with the page. */
+@media (max-width: 48rem) and (max-height: 30rem) {
+  .nav {
+    position: relative;
+  }
+
+  html {
+    scroll-padding-top: 1rem;
+  }
+}
+
+/* A finger needs about 44px. What is drawn smaller also takes the touches
+   just outside its edges. */
+.nav-logo,
+.footer a,
+.section-head a,
+.timeline h2 a,
+.btn.is-small {
+  position: relative;
+}
+
+.nav-logo::after,
+.footer a::after,
+.section-head a::after,
+.timeline h2 a::after,
+.btn.is-small::after,
+a.cube-place::after {
+  content: "";
+  position: absolute;
+  inset: -0.4rem 0;
+}
+
+.footer a::after {
+  inset: -0.2rem -0.65rem;
+}
+
+.section-head a::after {
+  inset-block: -0.5rem;
+}
+
+/* On a phone the menu is right under the logo: up only. */
+@media (max-width: 34rem) {
+  .nav-logo::after {
+    inset: -0.5rem 0 0;
+  }
+}
+
+a.cube-place::after {
+  inset: -2px;
 }
 
 /* Footer */
 
 .footer {
   margin-top: clamp(4rem, 10vw, 7rem);
-  border-top: 1px solid var(--line);
-  padding-block: 2rem 2.5rem;
   color: var(--muted);
   font-size: 1rem;
 }
@@ -296,12 +386,13 @@ main:focus {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem 2rem;
+  padding-block: 2rem 2.5rem;
 }
 
 .footer ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 1.4rem;
+  gap: 0.4rem 1.4rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -393,7 +484,9 @@ main:focus {
   /* The bar and the hero together are exactly the first screen. --nav-h is
      measured by a script in Base.astro; the fallbacks are close. */
   min-height: calc(100vh - var(--nav-h, 4.2rem));
-  min-height: calc(100svh - var(--nav-h, 4.2rem));
+  /* Up to a point: a search engine looks at the page on a screen thousands of
+     pixels tall, and would see nothing but the hero. */
+  min-height: min(100rem, 100svh - var(--nav-h, 4.2rem));
   padding-block: clamp(2.5rem, 6vh, 5rem) clamp(4rem, 9vh, 5.5rem);
   text-align: center;
   overflow: clip;
@@ -418,18 +511,73 @@ main:focus {
   left: 50%;
   bottom: 0.6rem;
   translate: -50% 0;
+  display: block;
+  animation: nudge 2.4s ease-in-out infinite;
+}
+
+.hero-next a {
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
   color: var(--muted);
-  animation: nudge 2.4s ease-in-out infinite;
 }
 
-.hero-next:hover {
+.hero-next svg {
+  width: 28px;
+}
+
+.hero-next a:hover {
   color: var(--eiilo-primary);
   background: var(--surface-2);
+}
+
+/* Stops what moves in the hero, and starts it again. */
+.hero-pause {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--gutter) - 0.5rem);
+  bottom: 0.6rem;
+}
+
+.hero-pause:not(.hydrated) {
+  visibility: hidden;
+}
+
+.hero-pause button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero-pause button:hover {
+  color: var(--eiilo-primary);
+  background: var(--surface-2);
+}
+
+.hero-pause svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hero-pause [aria-pressed="false"] [icon="eiilo:play"],
+.hero-pause [aria-pressed="true"] [icon="eiilo:pause"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-pause {
+    display: none;
+  }
 }
 
 @keyframes nudge {
@@ -685,7 +833,7 @@ a.cube-place .cube-float {
 }
 
 /* Across the hero, a link is never so low that its name would be cut off. */
-.cubes:not(.is-cluster) > a.cube-place {
+.cubes:not(.is-cluster) a.cube-place {
   top: min(var(--y), 100% - var(--s) * 1.4 - 2.6rem);
 }
 
@@ -1471,8 +1619,10 @@ a.cube-place:focus-visible .cube-label {
   color: var(--muted);
 }
 
-/* Cards. A card with data-tilt leans towards the pointer (motion.js sets
-   --rx, --ry, --mx and --my); what is inside can sit above its surface. */
+/* Cards: a frame (<article>), in it the component's tag, in that the card's
+   surface (.card), and on it .card-body, which lays out the content. A card
+   with data-tilt leans towards the pointer (motion.js sets --rx, --ry, --mx
+   and --my on the tag); what is inside can sit above its surface. */
 
 .cards {
   list-style: none;
@@ -1487,21 +1637,32 @@ a.cube-place:focus-visible .cube-label {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 }
 
-.cards > li {
+.cards > li,
+.card-frame,
+.card {
   display: grid;
-  perspective: 1000px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.card {
+empty-tortilla-card {
   --rx: 0deg;
   --ry: 0deg;
   --mx: 50%;
   --my: 0%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Only the card itself takes the pointer, not the space it leaves in its
+     frame as it leans. */
+  pointer-events: none;
+}
+
+.cards empty-tortilla-card {
+  perspective: 1000px;
+}
+
+.card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 1.5rem;
+  pointer-events: auto;
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: linear-gradient(160deg, var(--surface-2), var(--surface) 55%);
@@ -1522,10 +1683,18 @@ a.cube-place:focus-visible .cube-label {
     0 0 2.5rem -0.8rem rgb(122 224 180 / 0.3);
 }
 
-.card.is-tilting {
+.is-tilting > .card {
   transition:
     border-color 0.25s,
     box-shadow 0.35s;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  transform-style: preserve-3d;
 }
 
 /* The light on a tilting card. */
@@ -1580,14 +1749,18 @@ a.cube-place:focus-visible .cube-label {
 }
 
 .card .mark {
-  height: 5.2rem;
-  width: auto;
   align-self: flex-start;
+  max-width: 100%;
   margin-bottom: 0.4rem;
   filter: drop-shadow(0 0.6rem 0.7rem rgb(0 0 0 / 0.45));
 }
 
-.card.is-big {
+.card .mark img {
+  height: 5.2rem;
+  width: auto;
+}
+
+.card.is-big .card-body {
   padding: clamp(1.5rem, 4vw, 2.2rem);
 }
 
@@ -1604,8 +1777,11 @@ a.cube-place:focus-visible .cube-label {
   align-items: start;
 }
 
-.game img {
+.game empty-tortilla-image {
   grid-row: span 2;
+}
+
+.game img {
   width: 5rem;
   height: 5rem;
   border-radius: 22%;
@@ -1614,6 +1790,27 @@ a.cube-place:focus-visible .cube-label {
 
 .game .buttons {
   grid-column: 1 / -1;
+}
+
+/* Very large text on a phone: no room beside the icon, and long words are
+   divided. */
+@media (max-width: 17rem) {
+  .card p {
+    hyphens: auto;
+  }
+
+  .card .mark img {
+    object-fit: contain;
+    object-position: left;
+  }
+
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .game empty-tortilla-image {
+    grid-row: auto;
+  }
 }
 
 .group + .group {
@@ -1675,7 +1872,8 @@ a.cube-place:focus-visible .cube-label {
 }
 
 .prose h2 + *,
-.prose h3 + * {
+.prose h3 + *,
+.prose empty-tortilla-text[variant="h2"] + * {
   margin-top: 0.4em;
 }
 
@@ -1756,6 +1954,7 @@ a.cube-place:focus-visible .cube-label {
   padding: 0 0 0 1.6rem;
   border-left: 3px solid var(--surface-2);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.4rem;
 }
 
@@ -1791,8 +1990,16 @@ a.cube-place:focus-visible .cube-label {
   color: var(--muted);
 }
 
+/* Paused with the button in the hero: everything stops where it is. */
+.paused *,
+.paused *::before,
+.paused *::after {
+  animation-play-state: paused !important;
+}
+
 /* Still: no motion at all. The page is in this state when the system asks
-   for reduced motion (the `still` class; see motion.js). Everything is shown
+   for reduced motion, and when it opens after the pause button was pressed on
+   another page (the `still` class; see motion.js). Everything is shown
    in a resting pose, nothing is hidden. */
 .still *,
 .still *::before,
@@ -1867,7 +2074,7 @@ a.cube-place:focus-visible .cube-label {
     display: none;
   }
 
-  .nav li a[aria-current] {
+  .menu a[aria-current] {
     outline: 2px solid;
   }
 }

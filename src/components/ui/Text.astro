@@ -1,0 +1,15 @@
+---
+// A heading or a paragraph, drawn by <empty-tortilla-text>. (See Link.astro
+// for `data-raw`.) An `id` goes on the tag around it, which then gets a box
+// of its own, so that a link can scroll to it.
+interface Props {
+  variant?: "h1" | "h2" | "h3" | "body";
+  class?: string;
+  id?: string;
+}
+
+const { variant = "body", class: classes, id } = Astro.props;
+const Tag = variant === "body" ? "p" : variant;
+---
+
+<empty-tortilla-text id={id} variant={variant} outer-class={classes}><Tag data-raw class={classes}><slot /></Tag></empty-tortilla-text>

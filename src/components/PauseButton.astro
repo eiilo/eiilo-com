@@ -1,0 +1,9 @@
+---
+// Stops everything in the hero that moves on its own, and starts it again:
+// src/scripts/motion.js does the work. Only scripts can draw it, as without
+// them it could do nothing, so there is no plain HTML of it. It is not there
+// when the visitor's system asks for reduced motion: nothing moves then.
+import Icon from "./ui/Icon.astro";
+---
+
+<empty-tortilla-toggle class="hero-pause" aria-label="Pause the animations"><Icon name="pause" /><Icon name="play" /></empty-tortilla-toggle>

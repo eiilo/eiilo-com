@@ -1,6 +1,9 @@
 export const site = {
   name: "eiilo",
-  description: "We make fun games and great software.",
+  /** The home page's title, in the browser's tab and in search results. */
+  title: "eiilo: fun games and great software",
+  description:
+    "eiilo is a small independent software studio. We make fun mobile games, like Mood Dude and Tiny Landlord, and great software, like empty-tortilla.",
   email: "hi@eiilo.com",
   games: "https://games.eiilo.com/",
   blog: "https://blog.eiilo.com/",

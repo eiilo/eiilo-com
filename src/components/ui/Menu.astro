@@ -1,0 +1,28 @@
+---
+// The links of the top bar, drawn by <empty-tortilla-navigation-menu>. (See
+// Link.astro for `data-raw`.) The arrow keys move along them too.
+import Link from "./Link.astro";
+
+interface Props {
+  label: string;
+  items: { name: string; path: string; current?: "page" | "true" }[];
+}
+
+const { label, items } = Astro.props;
+---
+
+<empty-tortilla-navigation-menu aria-label={label} list-class="menu">
+  <nav data-raw aria-label={label}>
+    <div data-raw class="menu" role="list">
+      {
+        items.map((item) => (
+          <empty-tortilla-navigation-menu-item value={item.path}>
+            <div data-raw role="listitem">
+              <Link slot="trigger" href={item.path} current={item.current}>{item.name}</Link>
+            </div>
+          </empty-tortilla-navigation-menu-item>
+        ))
+      }
+    </div>
+  </nav>
+</empty-tortilla-navigation-menu>
